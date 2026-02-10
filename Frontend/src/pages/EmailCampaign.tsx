@@ -11,6 +11,7 @@ const EmailCampaign = () => {
   const [coverLetter, setCoverLetter] = useState<File | null>(null);
   const [excelFile, setExcelFile] = useState<File | null>(null);
   const [subject, setSubject] = useState("");
+  const [limit, setLimit] = useState(""); // Pagination limit
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<CampaignResponse | null>(null);
@@ -30,6 +31,7 @@ const EmailCampaign = () => {
       formData.append("coverLetter", coverLetter);
       formData.append("emailList", excelFile);
       formData.append("subject", subject);
+      if (limit) formData.append("limit", limit);
 
       const data = await sendEmailCampaign(formData);
       setResult(data);
@@ -89,6 +91,18 @@ const EmailCampaign = () => {
                     onChange={(e) => setSubject(e.target.value)}
                   />
                 </div>
+
+                <div>
+                  <label className="block text-sm font-bold text-slate-700 mb-2">Number of Emails to Send (Optional)</label>
+                  <input
+                    type="number"
+                    min="1"
+                    className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl focus:ring-4 focus:ring-blue-100 focus:border-blue-500 focus:bg-white outline-none transition-all text-slate-900"
+                    placeholder="e.g. 50 (Leave empty to send all)"
+                    value={limit}
+                    onChange={(e) => setLimit(e.target.value)}
+                  />
+                </div>
               </div>
             </section>
           </div>
@@ -98,9 +112,9 @@ const EmailCampaign = () => {
             <div className="bg-white rounded-3xl shadow-xl border border-slate-200 p-8">
               <h2 className="text-xl font-bold mb-6 text-slate-800">Campaign Summary</h2>
               <div className="space-y-4 mb-8">
-                <SummaryItem icon={<FileText size={18}/>} label="Resume" status={!!resume} />
-                <SummaryItem icon={<FileText size={18}/>} label="Cover Letter" status={!!coverLetter} />
-                <SummaryItem icon={<FileSpreadsheet size={18}/>} label="Excel List" status={!!excelFile} />
+                <SummaryItem icon={<FileText size={18} />} label="Resume" status={!!resume} />
+                <SummaryItem icon={<FileText size={18} />} label="Cover Letter" status={!!coverLetter} />
+                <SummaryItem icon={<FileSpreadsheet size={18} />} label="Excel List" status={!!excelFile} />
               </div>
 
               {error && (
@@ -113,9 +127,8 @@ const EmailCampaign = () => {
               <button
                 onClick={handleSubmit}
                 disabled={loading}
-                className={`w-full py-5 rounded-2xl font-black text-white transition-all flex items-center justify-center gap-3 shadow-lg ${
-                  loading ? "bg-slate-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700 hover:shadow-blue-200 hover:-translate-y-0.5 active:translate-y-0"
-                }`}
+                className={`w-full py-5 rounded-2xl font-black text-white transition-all flex items-center justify-center gap-3 shadow-lg ${loading ? "bg-slate-400 cursor-not-allowed" : "bg-blue-600 hover:bg-blue-700 hover:shadow-blue-200 hover:-translate-y-0.5 active:translate-y-0"
+                  }`}
               >
                 {loading ? <><Loader2 className="animate-spin" size={20} /> Processing...</> : <><Send size={20} /> Launch Campaign</>}
               </button>
@@ -126,22 +139,22 @@ const EmailCampaign = () => {
         {/* Results Section */}
         {result && (
           <div className="mt-16 pt-12 border-t border-slate-200 animate-in fade-in slide-in-from-bottom-4 duration-500">
-             <h2 className="text-2xl font-black text-slate-900 mb-8 flex items-center gap-3">
-                <CheckCircle2 className="text-emerald-500" size={32} />
-                Campaign Performance
-             </h2>
-             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
-                <StatBox title="Recipients" value={result.total} icon="users" color="text-blue-600" />
-                <StatBox title="Successful" value={result.sent} icon="check" color="text-emerald-600" />
-                <StatBox title="Errors" value={result.failed} icon="alert" color="text-rose-600" />
-             </div>
+            <h2 className="text-2xl font-black text-slate-900 mb-8 flex items-center gap-3">
+              <CheckCircle2 className="text-emerald-500" size={32} />
+              Campaign Performance
+            </h2>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+              <StatBox title="Recipients" value={result.total} icon="users" color="text-blue-600" />
+              <StatBox title="Successful" value={result.sent} icon="check" color="text-emerald-600" />
+              <StatBox title="Errors" value={result.failed} icon="alert" color="text-rose-600" />
+            </div>
 
-             {result.failedUsers.length > 0 && (
-                <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
-                  <div className="p-5 bg-slate-50 border-b border-slate-200 font-bold text-slate-700">Detailed Error Log</div>
-                  <FailedTable users={result.failedUsers} />
-                </div>
-             )}
+            {result.failedUsers.length > 0 && (
+              <div className="bg-white rounded-3xl shadow-sm border border-slate-200 overflow-hidden">
+                <div className="p-5 bg-slate-50 border-b border-slate-200 font-bold text-slate-700">Detailed Error Log</div>
+                <FailedTable users={result.failedUsers} />
+              </div>
+            )}
           </div>
         )}
       </div>

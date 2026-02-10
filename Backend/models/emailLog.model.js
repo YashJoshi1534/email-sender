@@ -5,7 +5,8 @@ const emailLogSchema = new mongoose.Schema(
     email: String,
     status: String, // SENT | FAILED
     reason: String,
-    subject: String
+    subject: String,
+    metadata: Object
   },
   { timestamps: true }
 );

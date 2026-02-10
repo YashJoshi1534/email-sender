@@ -4,15 +4,32 @@ import { sendEmails } from "../services/mail.service.js";
 
 const router = express.Router();
 
-const storage = multer.diskStorage({
-  destination: (req, file, cb) => {
-    if (file.fieldname === "resume") cb(null, "uploads/resumes");
-    if (file.fieldname === "coverLetter") cb(null, "uploads/coverletters");
-    if (file.fieldname === "emailList") cb(null, "uploads/lists");
+import { v2 as cloudinary } from "cloudinary";
+import { CloudinaryStorage } from "multer-storage-cloudinary";
+import dotenv from "dotenv";
+
+dotenv.config();
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET
+});
+
+const storage = new CloudinaryStorage({
+  cloudinary: cloudinary,
+  params: async (req, file) => {
+    let resourceType = "auto";
+    if (file.mimetype === "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" || file.mimetype === "text/csv" || file.mimetype === "application/pdf") {
+      resourceType = "raw";
+    }
+
+    return {
+      folder: "email-sender-uploads",
+      resource_type: resourceType,
+      public_id: file.originalname.split(".")[0] + "-" + Date.now(),
+    };
   },
-  filename: (req, file, cb) => {
-    cb(null, Date.now() + "-" + file.originalname);
-  }
 });
 
 const upload = multer({ storage });
