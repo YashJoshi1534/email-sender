@@ -1,4 +1,4 @@
-import { UploadCloud, CheckCircle, FileText } from "lucide-react";
+import { UploadCloud, CheckCircle } from "lucide-react";
 
 const FileInput = ({ label, accept, onChange, file }: any) => {
   return (
